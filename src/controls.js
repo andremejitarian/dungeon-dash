@@ -5,10 +5,12 @@ const Controls = {
     joystickX: 0,
     joystickY: 0,
     attackTouchActive: false,
+    attackQueued: false,
 
     init() {
         window.addEventListener('keydown', (e) => {
             this.keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ' || e.key.toLowerCase() === 'enter') this.attackQueued = true;
         });
 
         window.addEventListener('keyup', (e) => {
@@ -16,7 +18,10 @@ const Controls = {
         });
 
         window.addEventListener('mousedown', (e) => {
-            if (e.button === 0) this.keys['mouse'] = true;
+            if (e.button === 0) {
+                this.keys['mouse'] = true;
+                this.attackQueued = true;
+            }
         });
 
         window.addEventListener('mouseup', (e) => {
@@ -77,6 +82,7 @@ const Controls = {
         attackButton.addEventListener('touchstart', (e) => {
             e.preventDefault();
             this.attackTouchActive = true;
+            this.attackQueued = true;
         }, { passive: false });
 
         attackButton.addEventListener('touchend', (e) => {
@@ -113,7 +119,11 @@ const Controls = {
     },
 
     isAttacking() {
-        return this.keys['mouse'] || this.keys[' '] || this.keys['enter'] || this.attackTouchActive;
+        return this.keys['mouse'] || this.keys[' '] || this.keys['enter'] || this.attackTouchActive || this.attackQueued;
+    },
+
+    consumeAttackQueue() {
+        this.attackQueued = false;
     },
 
     isTouching() {

@@ -47,6 +47,7 @@ const Player = {
             this.attack(enemies);
             this.attackCooldown = 0.3;
             this.autoAttackCooldown = 0.6;
+            Controls.consumeAttackQueue();
         } else if (Controls.isTouching() && this.autoAttackCooldown <= 0 && this.hasEnemyInRange(enemies)) {
             this.attack(enemies);
             this.autoAttackCooldown = 0.6;
