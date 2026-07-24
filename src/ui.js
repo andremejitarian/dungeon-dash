@@ -38,8 +38,9 @@ const UI = {
         if (gameOver) gameOver.classList.add('hidden');
     },
 
-    updateHUD(player, wave) {
+    updateHUD(player, wave, totalWaves) {
         const container = document.getElementById('ui-container');
+        const waveLabel = totalWaves ? `${wave}/${totalWaves}` : `${wave}`;
 
         if (!this.hudInitialized) {
             const healthPercent = (player.health / player.maxHealth) * 100;
@@ -64,7 +65,7 @@ const UI = {
                     </div>
                     <div class="stat-item">
                         <div class="stat-label">Fase</div>
-                        <div class="stat-value" id="waveValue">${wave}</div>
+                        <div class="stat-value" id="waveValue">${waveLabel}</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-label">⚔️</div>
@@ -85,7 +86,7 @@ const UI = {
             if (hpBar) hpBar.style.width = healthPercent + '%';
             if (hpText) hpText.textContent = Math.ceil(player.health) + '/' + player.maxHealth;
             if (coinsValue) coinsValue.textContent = player.coins;
-            if (waveValue) waveValue.textContent = wave;
+            if (waveValue) waveValue.textContent = waveLabel;
             if (damageValue) damageValue.textContent = player.damage;
         }
     },

@@ -1,9 +1,21 @@
+const WAVES = [
+    { spawns: [{ type: 'slime', count: 3 }], coins: 5 },
+    { spawns: [{ type: 'slime', count: 3 }, { type: 'goblin', count: 2 }], coins: 7 },
+    { spawns: [{ type: 'goblin', count: 5 }], coins: 8 },
+    { spawns: [{ type: 'slime', count: 3 }, { type: 'brute', count: 2 }], coins: 10 },
+    { spawns: [{ type: 'goblin', count: 5 }, { type: 'brute', count: 2 }], coins: 12 },
+    { spawns: [{ type: 'slime', count: 4 }, { type: 'goblin', count: 4 }, { type: 'brute', count: 2 }], coins: 14 },
+    { spawns: [{ type: 'brute', count: 4 }, { type: 'goblin', count: 4 }], coins: 16 },
+    { spawns: [{ type: 'boss', count: 1 }], coins: 20, isBoss: true }
+];
+
 const Game = {
     canvas: null,
     ctx: null,
     gameState: 'menu',
     wave: 1,
     enemies: [],
+    projectiles: [],
     running: true,
     bossDefeated: false,
 
@@ -52,36 +64,54 @@ const Game = {
 
     setupWave() {
         const playArea = this.getPlayArea();
-        Player.init(this.canvas.width / 2, playArea.top + playArea.height / 2);
-        this.enemies = [];
+        const config = WAVES[this.wave - 1];
 
-        if (this.wave === 1) {
-            for (let i = 0; i < 3; i++) {
-                const x = this.randomBetween(50, this.canvas.width - 50);
-                const y = this.randomBetween(playArea.top + 30, playArea.bottom - 30);
-                this.enemies.push(Enemy.create(x, y, 'slime'));
+        const spawnPoint = this.pickPlayerSpawn(playArea);
+        Player.init(spawnPoint.x, spawnPoint.y);
+
+        this.enemies = [];
+        this.projectiles = [];
+
+        const minEnemyDistance = Math.min(this.canvas.width, playArea.height) * 0.35;
+
+        for (const group of config.spawns) {
+            for (let i = 0; i < group.count; i++) {
+                const pos = this.randomEnemySpot(spawnPoint, playArea, minEnemyDistance);
+                this.enemies.push(Enemy.create(pos.x, pos.y, group.type));
             }
-            Map.generateCoins(5, playArea, this.canvas);
-        } else if (this.wave === 2) {
-            for (let i = 0; i < 5; i++) {
-                const x = this.randomBetween(50, this.canvas.width - 50);
-                const y = this.randomBetween(playArea.top + 30, playArea.bottom - 30);
-                this.enemies.push(Enemy.create(x, y, 'slime'));
-            }
-            Map.generateCoins(8, playArea, this.canvas);
-        } else if (this.wave === 3) {
-            const x = this.canvas.width / 2;
-            const y = playArea.top + playArea.height / 2;
-            const boss = Enemy.create(x, y, 'boss');
-            boss.maxHealth = 150;
-            boss.health = 150;
-            boss.width = 50;
-            boss.height = 50;
-            boss.speed = 1.5;
-            boss.damage = 15;
-            this.enemies.push(boss);
-            Map.generateCoins(20, playArea, this.canvas);
         }
+
+        Map.generateCoins(config.coins, playArea, this.canvas);
+    },
+
+    pickPlayerSpawn(playArea) {
+        const margin = 70;
+        const corners = [
+            { x: margin, y: playArea.top + margin },
+            { x: this.canvas.width - margin, y: playArea.top + margin },
+            { x: margin, y: playArea.bottom - margin },
+            { x: this.canvas.width - margin, y: playArea.bottom - margin }
+        ];
+        return corners[Math.floor(Math.random() * corners.length)];
+    },
+
+    randomEnemySpot(spawnPoint, playArea, minDistance) {
+        let best = null;
+        let bestDist = -1;
+
+        for (let attempt = 0; attempt < 12; attempt++) {
+            const x = this.randomBetween(40, this.canvas.width - 40);
+            const y = this.randomBetween(playArea.top + 30, playArea.bottom - 30);
+            const dist = Math.hypot(x - spawnPoint.x, y - spawnPoint.y);
+
+            if (dist >= minDistance) return { x, y };
+            if (dist > bestDist) {
+                bestDist = dist;
+                best = { x, y };
+            }
+        }
+
+        return best;
     },
 
     getPlayArea() {
@@ -95,11 +125,42 @@ const Game = {
         return Math.random() * (max - min) + min;
     },
 
+    spawnProjectile(x, y, vx, vy, damage) {
+        this.projectiles.push({ x, y, vx, vy, damage, radius: 5, age: 0, maxAge: 1.4 });
+    },
+
+    updateProjectiles() {
+        for (const p of this.projectiles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.age += 1 / 60;
+        }
+
+        this.projectiles = this.projectiles.filter((p) => {
+            if (p.age >= p.maxAge) return false;
+            if (p.x < -20 || p.x > this.canvas.width + 20 || p.y < -20 || p.y > this.canvas.height + 20) return false;
+
+            for (const enemy of this.enemies) {
+                const ex = enemy.x + enemy.width / 2;
+                const ey = enemy.y + enemy.height / 2;
+                const hitRadius = enemy.width / 2 + p.radius;
+
+                if (Math.hypot(p.x - ex, p.y - ey) < hitRadius) {
+                    enemy.takeDamage(p.damage);
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    },
+
     update() {
         if (this.gameState !== 'playing') return;
 
         Player.update(this.canvas, this.enemies);
         Map.update(Player);
+        this.updateProjectiles();
 
         for (let enemy of this.enemies) {
             enemy.update(Player);
@@ -113,7 +174,7 @@ const Game = {
         }
 
         if (this.enemies.length === 0 && !this.bossDefeated) {
-            if (this.wave === 3) {
+            if (this.wave === WAVES.length) {
                 this.bossDefeated = true;
                 this.gameState = 'victory';
                 UI.showGameOver(true);
@@ -130,13 +191,20 @@ const Game = {
 
         Map.draw(this.ctx);
 
+        for (const p of this.projectiles) {
+            this.ctx.fillStyle = '#fff176';
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
+
         for (let enemy of this.enemies) {
             enemy.draw(this.ctx);
         }
 
         Player.draw(this.ctx);
 
-        UI.updateHUD(Player, this.wave);
+        UI.updateHUD(Player, this.wave, WAVES.length);
     },
 
     shopAction(action) {

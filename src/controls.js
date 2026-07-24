@@ -1,32 +1,54 @@
 const Controls = {
     keys: {},
-    touches: {},
     joystickActive: false,
     joystickX: 0,
     joystickY: 0,
     attackTouchActive: false,
-    attackQueued: false,
+    pointerDown: false,
+    pointerQueued: false,
+    keyFireQueued: false,
+    touchButtonQueued: false,
+    aimClientX: null,
+    aimClientY: null,
 
     init() {
         window.addEventListener('keydown', (e) => {
             this.keys[e.key.toLowerCase()] = true;
-            if (e.key === ' ' || e.key.toLowerCase() === 'enter') this.attackQueued = true;
+            if (e.key === ' ' || e.key.toLowerCase() === 'enter') this.keyFireQueued = true;
         });
 
         window.addEventListener('keyup', (e) => {
             this.keys[e.key.toLowerCase()] = false;
         });
 
-        window.addEventListener('mousedown', (e) => {
-            if (e.button === 0) {
-                this.keys['mouse'] = true;
-                this.attackQueued = true;
-            }
+        window.addEventListener('mousemove', (e) => {
+            this.aimClientX = e.clientX;
+            this.aimClientY = e.clientY;
         });
 
-        window.addEventListener('mouseup', (e) => {
-            if (e.button === 0) this.keys['mouse'] = false;
-        });
+        const canvas = document.getElementById('gameCanvas');
+        if (canvas) {
+            canvas.addEventListener('pointerdown', (e) => {
+                this.aimClientX = e.clientX;
+                this.aimClientY = e.clientY;
+                this.pointerDown = true;
+                this.pointerQueued = true;
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (this.pointerDown) {
+                    this.aimClientX = e.clientX;
+                    this.aimClientY = e.clientY;
+                }
+            });
+
+            const releasePointer = () => {
+                this.pointerDown = false;
+            };
+            canvas.addEventListener('pointerup', releasePointer);
+            canvas.addEventListener('pointercancel', releasePointer);
+            canvas.addEventListener('pointerleave', releasePointer);
+        }
 
         this.setupTouchControls();
     },
@@ -101,7 +123,7 @@ const Controls = {
         attackButton.addEventListener('touchstart', (e) => {
             e.preventDefault();
             this.attackTouchActive = true;
-            this.attackQueued = true;
+            this.touchButtonQueued = true;
         }, { passive: false });
 
         attackButton.addEventListener('touchend', (e) => {
@@ -137,12 +159,27 @@ const Controls = {
         return { x, y };
     },
 
-    isAttacking() {
-        return this.keys['mouse'] || this.keys[' '] || this.keys['enter'] || this.attackTouchActive || this.attackQueued;
+    getAimPoint(canvas) {
+        if (this.aimClientX === null) return null;
+        const rect = canvas.getBoundingClientRect();
+        return { x: this.aimClientX - rect.left, y: this.aimClientY - rect.top };
     },
 
-    consumeAttackQueue() {
-        this.attackQueued = false;
+    isPointerFiring() {
+        return this.pointerDown || this.pointerQueued;
+    },
+
+    isAutoFiring() {
+        return this.keys[' '] || this.keys['enter'] || this.attackTouchActive || this.keyFireQueued || this.touchButtonQueued;
+    },
+
+    consumePointerQueue() {
+        this.pointerQueued = false;
+    },
+
+    consumeAutoQueue() {
+        this.keyFireQueued = false;
+        this.touchButtonQueued = false;
     },
 
     isTouching() {
