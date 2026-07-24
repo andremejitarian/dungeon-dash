@@ -51,12 +51,7 @@ const Enemy = {
             },
 
             draw(ctx) {
-                ctx.fillStyle = this.color;
-                ctx.fillRect(this.x, this.y, this.width, this.height);
-
-                ctx.strokeStyle = this.strokeColor;
-                ctx.lineWidth = 2;
-                ctx.strokeRect(this.x, this.y, this.width, this.height);
+                Sprite.drawHumanoid(ctx, this.x, this.y, this.width, this.height, this.color, this.strokeColor);
 
                 ctx.fillStyle = 'white';
                 ctx.font = '10px Arial';

@@ -105,12 +105,7 @@ const Player = {
     },
 
     draw(ctx) {
-        ctx.fillStyle = '#00ff00';
-        ctx.fillRect(this.x, this.y, this.width, this.height);
-
-        ctx.strokeStyle = '#00cc00';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(this.x, this.y, this.width, this.height);
+        Sprite.drawHumanoid(ctx, this.x, this.y, this.width, this.height, '#00ff00', '#00cc00');
 
         ctx.fillStyle = 'red';
         ctx.font = '12px Arial';
