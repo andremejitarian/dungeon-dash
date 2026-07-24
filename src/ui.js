@@ -124,6 +124,11 @@ const UI = {
         }
     },
 
+    setAttackIcon(icon) {
+        const btn = document.getElementById('attack-button');
+        if (btn) btn.textContent = icon;
+    },
+
     createGameOverHTML() {
         const container = document.getElementById('ui-container');
         if (!container.querySelector('#gameOver')) {

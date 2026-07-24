@@ -1,3 +1,5 @@
+const PLATFORM_BEFORE_WAVE = { 3: 1, 6: 2, 8: 3 };
+
 const WAVES = [
     { spawns: [{ type: 'slime', count: 3 }], coins: 5 },
     { spawns: [{ type: 'slime', count: 3 }, { type: 'goblin', count: 2 }], coins: 7 },
@@ -56,6 +58,7 @@ const Game = {
         this.gameState = 'playing';
         this.wave = 1;
         this.bossDefeated = false;
+        UI.setAttackIcon('⚔️');
         UI.hideMenu();
         UI.hideShop();
         UI.hideGameOver();
@@ -156,6 +159,21 @@ const Game = {
     },
 
     update() {
+        if (this.gameState === 'platform') {
+            Platformer.update(this.canvas);
+
+            if (!Player.isAlive()) {
+                this.gameState = 'gameOver';
+                UI.showGameOver(false);
+            } else if (Platformer.completed) {
+                Platformer.active = false;
+                this.gameState = 'playing';
+                UI.setAttackIcon('⚔️');
+                this.setupWave();
+            }
+            return;
+        }
+
         if (this.gameState !== 'playing') return;
 
         Player.update(this.canvas, this.enemies);
@@ -186,6 +204,12 @@ const Game = {
     },
 
     draw() {
+        if (this.gameState === 'platform') {
+            Platformer.draw(this.ctx, this.canvas);
+            UI.updateHUD(Player, this.wave, WAVES.length);
+            return;
+        }
+
         this.ctx.fillStyle = '#1a1a1a';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
@@ -230,9 +254,15 @@ const Game = {
                 break;
             case 'next':
                 this.wave++;
-                this.gameState = 'playing';
                 UI.hideShop();
-                this.setupWave();
+
+                if (PLATFORM_BEFORE_WAVE[this.wave] && Platformer.startForWave(this.canvas, PLATFORM_BEFORE_WAVE[this.wave])) {
+                    this.gameState = 'platform';
+                    UI.setAttackIcon('⬆️');
+                } else {
+                    this.gameState = 'playing';
+                    this.setupWave();
+                }
                 break;
         }
     },
