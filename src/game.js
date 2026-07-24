@@ -21,6 +21,10 @@ const Game = {
             setTimeout(() => this.resizeCanvas(), 100);
         });
 
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => this.resizeCanvas());
+        }
+
         UI.createMenuHTML();
         UI.createShopHTML();
         UI.createGameOverHTML();
@@ -30,8 +34,10 @@ const Game = {
     },
 
     resizeCanvas() {
+        const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
         this.canvas.width = window.innerWidth;
-        this.canvas.height = window.innerHeight;
+        this.canvas.height = viewportHeight;
+        document.documentElement.style.setProperty('--app-height', `${viewportHeight}px`);
     },
 
     start() {
@@ -45,26 +51,27 @@ const Game = {
     },
 
     setupWave() {
-        Player.init(this.canvas.width / 2, this.canvas.height / 2);
+        const playArea = this.getPlayArea();
+        Player.init(this.canvas.width / 2, playArea.top + playArea.height / 2);
         this.enemies = [];
 
         if (this.wave === 1) {
             for (let i = 0; i < 3; i++) {
-                const x = Math.random() * (this.canvas.width - 100) + 50;
-                const y = Math.random() * (this.canvas.height - 100) + 50;
+                const x = this.randomBetween(50, this.canvas.width - 50);
+                const y = this.randomBetween(playArea.top + 30, playArea.bottom - 30);
                 this.enemies.push(Enemy.create(x, y, 'slime'));
             }
-            Map.generateCoins(5, this.canvas);
+            Map.generateCoins(5, playArea, this.canvas);
         } else if (this.wave === 2) {
             for (let i = 0; i < 5; i++) {
-                const x = Math.random() * (this.canvas.width - 100) + 50;
-                const y = Math.random() * (this.canvas.height - 100) + 50;
+                const x = this.randomBetween(50, this.canvas.width - 50);
+                const y = this.randomBetween(playArea.top + 30, playArea.bottom - 30);
                 this.enemies.push(Enemy.create(x, y, 'slime'));
             }
-            Map.generateCoins(8, this.canvas);
+            Map.generateCoins(8, playArea, this.canvas);
         } else if (this.wave === 3) {
             const x = this.canvas.width / 2;
-            const y = this.canvas.height / 2;
+            const y = playArea.top + playArea.height / 2;
             const boss = Enemy.create(x, y, 'boss');
             boss.maxHealth = 150;
             boss.health = 150;
@@ -73,8 +80,19 @@ const Game = {
             boss.speed = 1.5;
             boss.damage = 15;
             this.enemies.push(boss);
-            Map.generateCoins(20, this.canvas);
+            Map.generateCoins(20, playArea, this.canvas);
         }
+    },
+
+    getPlayArea() {
+        const top = Math.min(110, Math.max(80, this.canvas.height * 0.16));
+        const bottom = Math.max(top + 160, this.canvas.height - 140);
+        return { top, bottom, height: bottom - top };
+    },
+
+    randomBetween(min, max) {
+        if (max <= min) return min;
+        return Math.random() * (max - min) + min;
     },
 
     update() {

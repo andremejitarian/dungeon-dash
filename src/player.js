@@ -10,6 +10,7 @@ const Player = {
     attackRange: 60,
     attackCooldown: 0,
     attackDuration: 0.2,
+    autoAttackCooldown: 0,
     isAttacking: false,
     direction: 1,
     coins: 0,
@@ -19,6 +20,7 @@ const Player = {
         this.y = y;
         this.health = this.maxHealth;
         this.attackCooldown = 0;
+        this.autoAttackCooldown = 0;
     },
 
     update(canvas, enemies) {
@@ -37,10 +39,28 @@ const Player = {
             this.attackCooldown -= 1 / 60;
         }
 
+        if (this.autoAttackCooldown > 0) {
+            this.autoAttackCooldown -= 1 / 60;
+        }
+
         if (Controls.isAttacking() && this.attackCooldown <= 0) {
             this.attack(enemies);
             this.attackCooldown = 0.3;
+            this.autoAttackCooldown = 0.6;
+        } else if (Controls.isTouching() && this.autoAttackCooldown <= 0 && this.hasEnemyInRange(enemies)) {
+            this.attack(enemies);
+            this.autoAttackCooldown = 0.6;
         }
+    },
+
+    hasEnemyInRange(enemies) {
+        return enemies.some((enemy) => {
+            const dx = enemy.x - this.x;
+            const dy = enemy.y - this.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            return distance < this.attackRange;
+        });
     },
 
     attack(enemies) {

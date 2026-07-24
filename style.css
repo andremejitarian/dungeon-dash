@@ -7,11 +7,13 @@
 html {
     width: 100%;
     height: 100%;
+    height: var(--app-height, 100dvh);
 }
 
 body {
     width: 100%;
     height: 100%;
+    height: var(--app-height, 100dvh);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -20,11 +22,13 @@ body {
     overflow: hidden;
     touch-action: none;
     position: fixed;
+    inset: 0;
 }
 
 #container {
     width: 100%;
     height: 100%;
+    height: var(--app-height, 100dvh);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -279,5 +283,79 @@ canvas {
 
     .stat-value {
         font-size: 12px;
+    }
+}
+
+#touch-controls {
+    position: fixed;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+    z-index: 150;
+}
+
+#joystick,
+#attack-button {
+    position: absolute;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#joystick {
+    left: max(18px, env(safe-area-inset-left));
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: 116px;
+    height: 116px;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.38);
+}
+
+#joystick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(0, 255, 0, 0.78);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    transform: translate(-50%, -50%);
+}
+
+#attack-button {
+    right: max(18px, env(safe-area-inset-right));
+    bottom: calc(106px + env(safe-area-inset-bottom));
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 70, 70, 0.82);
+    color: #fff;
+    font-size: 36px;
+    font-weight: bold;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+@media (hover: none), (pointer: coarse) {
+    #touch-controls {
+        display: block;
+    }
+
+    .hud {
+        padding-top: calc(8px + env(safe-area-inset-top));
+    }
+}
+
+
+@media (hover: none) and (orientation: landscape), (pointer: coarse) and (orientation: landscape) {
+    #joystick {
+        bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    #attack-button {
+        bottom: calc(34px + env(safe-area-inset-bottom));
     }
 }

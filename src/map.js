@@ -1,12 +1,12 @@
 const Map = {
     coins: [],
 
-    generateCoins(count, canvas) {
+    generateCoins(count, playArea, canvas) {
         this.coins = [];
         for (let i = 0; i < count; i++) {
             this.coins.push({
                 x: Math.random() * (canvas.width - 20) + 10,
-                y: Math.random() * (canvas.height - 20) + 10,
+                y: Math.random() * (playArea.height - 20) + playArea.top + 10,
                 width: 10,
                 height: 10,
                 collected: false,

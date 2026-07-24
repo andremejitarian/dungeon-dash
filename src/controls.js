@@ -4,6 +4,7 @@ const Controls = {
     joystickActive: false,
     joystickX: 0,
     joystickY: 0,
+    attackTouchActive: false,
 
     init() {
         window.addEventListener('keydown', (e) => {
@@ -14,18 +15,6 @@ const Controls = {
             this.keys[e.key.toLowerCase()] = false;
         });
 
-        window.addEventListener('touchstart', (e) => {
-            this.handleTouchStart(e);
-        }, { passive: false });
-
-        window.addEventListener('touchmove', (e) => {
-            this.handleTouchMove(e);
-        }, { passive: false });
-
-        window.addEventListener('touchend', (e) => {
-            this.handleTouchEnd(e);
-        }, { passive: false });
-
         window.addEventListener('mousedown', (e) => {
             if (e.button === 0) this.keys['mouse'] = true;
         });
@@ -33,40 +22,71 @@ const Controls = {
         window.addEventListener('mouseup', (e) => {
             if (e.button === 0) this.keys['mouse'] = false;
         });
+
+        this.setupTouchControls();
     },
 
-    handleTouchStart(e) {
-        e.preventDefault();
-        const touch = e.touches[0];
-        this.touches.startX = touch.clientX;
-        this.touches.startY = touch.clientY;
-        this.joystickActive = true;
-    },
+    setupTouchControls() {
+        const joystick = document.getElementById('joystick');
+        const knob = document.getElementById('joystick-knob');
+        const attackButton = document.getElementById('attack-button');
 
-    handleTouchMove(e) {
-        e.preventDefault();
-        if (!this.joystickActive) return;
+        if (!joystick || !knob || !attackButton) return;
 
-        const touch = e.touches[0];
-        const deltaX = touch.clientX - this.touches.startX;
-        const deltaY = touch.clientY - this.touches.startY;
-        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-        const maxDistance = 80;
+        const resetJoystick = () => {
+            this.joystickActive = false;
+            this.joystickX = 0;
+            this.joystickY = 0;
+            knob.style.transform = 'translate(-50%, -50%)';
+        };
 
-        if (distance > maxDistance) {
-            this.joystickX = (deltaX / distance) * maxDistance;
-            this.joystickY = (deltaY / distance) * maxDistance;
-        } else {
-            this.joystickX = deltaX;
-            this.joystickY = deltaY;
-        }
-    },
+        const updateJoystick = (touch) => {
+            const rect = joystick.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const deltaX = touch.clientX - centerX;
+            const deltaY = touch.clientY - centerY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const maxDistance = rect.width * 0.28;
+            const limitedX = distance > maxDistance ? (deltaX / distance) * maxDistance : deltaX;
+            const limitedY = distance > maxDistance ? (deltaY / distance) * maxDistance : deltaY;
 
-    handleTouchEnd(e) {
-        e.preventDefault();
-        this.joystickActive = false;
-        this.joystickX = 0;
-        this.joystickY = 0;
+            this.joystickX = limitedX / maxDistance;
+            this.joystickY = limitedY / maxDistance;
+            knob.style.transform = `translate(calc(-50% + ${limitedX}px), calc(-50% + ${limitedY}px))`;
+        };
+
+        joystick.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.joystickActive = true;
+            updateJoystick(e.changedTouches[0]);
+        }, { passive: false });
+
+        joystick.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (this.joystickActive) updateJoystick(e.changedTouches[0]);
+        }, { passive: false });
+
+        joystick.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            resetJoystick();
+        }, { passive: false });
+
+        joystick.addEventListener('touchcancel', resetJoystick);
+
+        attackButton.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.attackTouchActive = true;
+        }, { passive: false });
+
+        attackButton.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            this.attackTouchActive = false;
+        }, { passive: false });
+
+        attackButton.addEventListener('touchcancel', () => {
+            this.attackTouchActive = false;
+        });
     },
 
     getMovement() {
@@ -79,8 +99,8 @@ const Controls = {
         if (this.keys['d'] || this.keys['arrowright']) x += 1;
 
         if (this.joystickActive) {
-            x += this.joystickX / 80;
-            y += this.joystickY / 80;
+            x += this.joystickX;
+            y += this.joystickY;
         }
 
         const magnitude = Math.sqrt(x * x + y * y);
@@ -93,7 +113,7 @@ const Controls = {
     },
 
     isAttacking() {
-        return this.keys['mouse'] || this.keys[' '] || this.keys['enter'];
+        return this.keys['mouse'] || this.keys[' '] || this.keys['enter'] || this.attackTouchActive;
     },
 
     isTouching() {
