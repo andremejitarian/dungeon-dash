@@ -16,15 +16,15 @@ const Controls = {
 
         window.addEventListener('touchstart', (e) => {
             this.handleTouchStart(e);
-        });
+        }, { passive: false });
 
         window.addEventListener('touchmove', (e) => {
             this.handleTouchMove(e);
-        });
+        }, { passive: false });
 
         window.addEventListener('touchend', (e) => {
             this.handleTouchEnd(e);
-        });
+        }, { passive: false });
 
         window.addEventListener('mousedown', (e) => {
             if (e.button === 0) this.keys['mouse'] = true;
@@ -36,6 +36,7 @@ const Controls = {
     },
 
     handleTouchStart(e) {
+        e.preventDefault();
         const touch = e.touches[0];
         this.touches.startX = touch.clientX;
         this.touches.startY = touch.clientY;
@@ -43,6 +44,7 @@ const Controls = {
     },
 
     handleTouchMove(e) {
+        e.preventDefault();
         if (!this.joystickActive) return;
 
         const touch = e.touches[0];
@@ -61,6 +63,7 @@ const Controls = {
     },
 
     handleTouchEnd(e) {
+        e.preventDefault();
         this.joystickActive = false;
         this.joystickX = 0;
         this.joystickY = 0;
