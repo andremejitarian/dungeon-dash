@@ -98,6 +98,7 @@ const UI = {
             menu.id = 'menu';
             menu.innerHTML = `
                 <h1>🏰 DUNGEON DASH 🏰</h1>
+                <p class="menu-subtitle">Criado por André e Tom</p>
                 <button onclick="Game.start()">INICIAR</button>
             `;
             container.appendChild(menu);
