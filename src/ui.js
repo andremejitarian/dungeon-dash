@@ -1,4 +1,6 @@
 const UI = {
+    hudInitialized: false,
+
     showMenu() {
         const menu = document.getElementById('menu');
         if (menu) menu.classList.remove('hidden');
@@ -38,33 +40,50 @@ const UI = {
 
     updateHUD(player, wave) {
         const container = document.getElementById('ui-container');
-        const healthPercent = (player.health / player.maxHealth) * 100;
+        
+        if (!this.hudInitialized) {
+            const healthPercent = (player.health / player.maxHealth) * 100;
+            container.innerHTML = `
+                <div class="hud">
+                    <div class="health-bar">
+                        <span>❤️</span>
+                        <div class="bar">
+                            <div class="bar-fill" id="hpBar" style="width: ${healthPercent}%"></div>
+                        </div>
+                        <span id="hpText">${Math.ceil(player.health)}/${player.maxHealth}</span>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-label">💰</div>
+                            <div class="stat-value" id="coinsValue">${player.coins}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Fase</div>
+                            <div class="stat-value" id="waveValue">${wave}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">⚔️</div>
+                            <div class="stat-value" id="damageValue">${player.damage}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            this.hudInitialized = true;
+        } else {
+            // Atualizar apenas os valores
+            const healthPercent = (player.health / player.maxHealth) * 100;
+            const hpBar = document.getElementById('hpBar');
+            const hpText = document.getElementById('hpText');
+            const coinsValue = document.getElementById('coinsValue');
+            const waveValue = document.getElementById('waveValue');
+            const damageValue = document.getElementById('damageValue');
 
-        container.innerHTML = `
-            <div class="hud">
-                <div class="health-bar">
-                    <span>❤️ HP</span>
-                    <div class="bar">
-                        <div class="bar-fill" style="width: ${healthPercent}%"></div>
-                    </div>
-                    <span>${Math.ceil(player.health)}/${player.maxHealth}</span>
-                </div>
-                <div class="stats">
-                    <div class="stat-item">
-                        <div class="stat-label">Moedas</div>
-                        <div class="stat-value">💰 ${player.coins}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Fase</div>
-                        <div class="stat-value">${wave}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">Dano</div>
-                        <div class="stat-value">⚔️ ${player.damage}</div>
-                    </div>
-                </div>
-            </div>
-        `;
+            if (hpBar) hpBar.style.width = healthPercent + '%';
+            if (hpText) hpText.textContent = Math.ceil(player.health) + '/' + player.maxHealth;
+            if (coinsValue) coinsValue.textContent = player.coins;
+            if (waveValue) waveValue.textContent = wave;
+            if (damageValue) damageValue.textContent = player.damage;
+        }
     },
 
     createMenuHTML() {

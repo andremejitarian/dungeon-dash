@@ -19,6 +19,7 @@ body {
     font-family: Arial, sans-serif;
     overflow: hidden;
     touch-action: none;
+    position: fixed;
 }
 
 #container {
@@ -34,7 +35,7 @@ body {
 canvas {
     display: block;
     background-color: #2a2a2a;
-    border: 2px solid #444;
+    border: none;
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
@@ -44,31 +45,38 @@ canvas {
 
 #ui-container {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    color: white;
-    font-size: 16px;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    pointer-events: none;
     z-index: 100;
 }
 
 .hud {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     background-color: rgba(0, 0, 0, 0.7);
-    padding: 10px 20px;
+    padding: 8px 12px;
+    margin: 5px;
     border-radius: 5px;
+    font-size: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .health-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
+    flex: 1;
+    min-width: 120px;
 }
 
 .bar {
-    width: 150px;
-    height: 20px;
+    width: 80px;
+    height: 16px;
     background-color: #333;
     border: 2px solid #666;
     border-radius: 3px;
@@ -83,22 +91,24 @@ canvas {
 
 .stats {
     display: flex;
-    gap: 20px;
-    text-align: right;
+    gap: 12px;
+    font-size: 12px;
 }
 
 .stat-item {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    min-width: 45px;
 }
 
 .stat-label {
-    font-size: 12px;
+    font-size: 10px;
     color: #aaa;
 }
 
 .stat-value {
-    font-size: 18px;
+    font-size: 14px;
     color: #fff;
     font-weight: bold;
 }
@@ -111,7 +121,7 @@ canvas {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-color: rgba(0, 0, 0, 0.9);
+    background-color: rgba(0, 0, 0, 0.95);
     z-index: 200;
 }
 
@@ -121,14 +131,16 @@ canvas {
 
 #menu h1 {
     color: #00ff00;
-    font-size: 48px;
-    margin-bottom: 40px;
+    font-size: 36px;
+    margin-bottom: 30px;
     text-shadow: 0 0 10px #00ff00;
+    text-align: center;
+    padding: 0 20px;
 }
 
 #menu button {
-    padding: 15px 40px;
-    font-size: 20px;
+    padding: 12px 30px;
+    font-size: 18px;
     margin: 10px;
     background-color: #00ff00;
     border: none;
@@ -137,6 +149,7 @@ canvas {
     color: #000;
     font-weight: bold;
     transition: all 0.2s;
+    pointer-events: auto;
 }
 
 #menu button:hover {
@@ -154,6 +167,7 @@ canvas {
     align-items: center;
     background-color: rgba(0, 0, 0, 0.95);
     z-index: 200;
+    overflow-y: auto;
 }
 
 #shop.hidden {
@@ -162,31 +176,34 @@ canvas {
 
 #shop h2 {
     color: #ffff00;
-    font-size: 36px;
-    margin-bottom: 30px;
+    font-size: 28px;
+    margin-bottom: 20px;
 }
 
 .shop-items {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
+    padding: 0 20px;
 }
 
 .shop-item {
     background-color: #333;
-    padding: 20px 30px;
+    padding: 12px 20px;
     border: 2px solid #666;
     border-radius: 5px;
     cursor: pointer;
     transition: all 0.2s;
     color: white;
-    font-size: 18px;
+    font-size: 16px;
+    text-align: center;
+    pointer-events: auto;
 }
 
 .shop-item:hover {
     background-color: #444;
     border-color: #ffff00;
-    transform: translateX(10px);
+    transform: translateX(5px);
 }
 
 #gameOver {
@@ -207,13 +224,14 @@ canvas {
 
 #gameOver h2 {
     color: #ffff00;
-    font-size: 48px;
+    font-size: 36px;
     margin-bottom: 30px;
+    text-align: center;
 }
 
 #gameOver button {
-    padding: 15px 40px;
-    font-size: 20px;
+    padding: 12px 30px;
+    font-size: 18px;
     background-color: #00ff00;
     border: none;
     border-radius: 5px;
@@ -221,75 +239,45 @@ canvas {
     color: #000;
     font-weight: bold;
     transition: all 0.2s;
+    pointer-events: auto;
 }
 
 #gameOver button:hover {
     background-color: #00cc00;
 }
 
-@media (max-width: 768px) {
-    body {
-        position: fixed;
-    }
-
+@media (max-width: 480px) {
     #menu h1 {
-        font-size: 32px;
+        font-size: 28px;
+        margin-bottom: 20px;
     }
 
     #menu button {
-        padding: 12px 30px;
+        padding: 10px 25px;
         font-size: 16px;
     }
 
     .hud {
-        font-size: 14px;
-        padding: 8px 15px;
+        font-size: 12px;
+        padding: 6px 10px;
+        margin: 3px;
     }
 
     .bar {
-        width: 100px;
-    }
-
-    #shop h2 {
-        font-size: 28px;
-    }
-
-    .shop-item {
-        padding: 15px 20px;
-        font-size: 16px;
-    }
-
-    #gameOver h2 {
-        font-size: 36px;
-    }
-
-    #gameOver button {
-        padding: 12px 30px;
-        font-size: 16px;
-    }
-}
-
-@media (orientation: portrait) and (max-width: 768px) {
-    canvas {
-        width: 100vw;
-        height: 100vh;
-    }
-
-    #ui-container {
-        font-size: 14px;
-        top: 5px;
-        left: 5px;
-        right: 5px;
-    }
-
-    .hud {
-        flex-direction: column;
-        gap: 10px;
-        padding: 8px 12px;
+        width: 60px;
+        height: 14px;
     }
 
     .stats {
-        gap: 15px;
-        justify-content: center;
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .stat-item {
+        min-width: 40px;
+    }
+
+    .stat-value {
+        font-size: 12px;
     }
 }
