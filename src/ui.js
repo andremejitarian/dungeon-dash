@@ -40,31 +40,35 @@ const UI = {
 
     updateHUD(player, wave) {
         const container = document.getElementById('ui-container');
-        
+
         if (!this.hudInitialized) {
             const healthPercent = (player.health / player.maxHealth) * 100;
-            container.innerHTML = `
-                <div class="hud">
-                    <div class="health-bar">
-                        <span>❤️</span>
-                        <div class="bar">
-                            <div class="bar-fill" id="hpBar" style="width: ${healthPercent}%"></div>
-                        </div>
-                        <span id="hpText">${Math.ceil(player.health)}/${player.maxHealth}</span>
+            let hud = container.querySelector('.hud');
+            if (!hud) {
+                hud = document.createElement('div');
+                hud.className = 'hud';
+                container.appendChild(hud);
+            }
+            hud.innerHTML = `
+                <div class="health-bar">
+                    <span>❤️</span>
+                    <div class="bar">
+                        <div class="bar-fill" id="hpBar" style="width: ${healthPercent}%"></div>
                     </div>
-                    <div class="stats">
-                        <div class="stat-item">
-                            <div class="stat-label">💰</div>
-                            <div class="stat-value" id="coinsValue">${player.coins}</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-label">Fase</div>
-                            <div class="stat-value" id="waveValue">${wave}</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-label">⚔️</div>
-                            <div class="stat-value" id="damageValue">${player.damage}</div>
-                        </div>
+                    <span id="hpText">${Math.ceil(player.health)}/${player.maxHealth}</span>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label">💰</div>
+                        <div class="stat-value" id="coinsValue">${player.coins}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Fase</div>
+                        <div class="stat-value" id="waveValue">${wave}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">⚔️</div>
+                        <div class="stat-value" id="damageValue">${player.damage}</div>
                     </div>
                 </div>
             `;
