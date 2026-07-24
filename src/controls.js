@@ -38,7 +38,11 @@ const Controls = {
 
         if (!joystick || !knob || !attackButton) return;
 
+        const DEADZONE = 0.15;
+        let joystickTouchId = null;
+
         const resetJoystick = () => {
+            joystickTouchId = null;
             this.joystickActive = false;
             this.joystickX = 0;
             this.joystickY = 0;
@@ -52,29 +56,44 @@ const Controls = {
             const deltaX = touch.clientX - centerX;
             const deltaY = touch.clientY - centerY;
             const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-            const maxDistance = rect.width * 0.28;
-            const limitedX = distance > maxDistance ? (deltaX / distance) * maxDistance : deltaX;
-            const limitedY = distance > maxDistance ? (deltaY / distance) * maxDistance : deltaY;
+            const maxDistance = rect.width * 0.38;
+            const clampedDistance = Math.min(distance, maxDistance);
 
-            this.joystickX = limitedX / maxDistance;
-            this.joystickY = limitedY / maxDistance;
-            knob.style.transform = `translate(calc(-50% + ${limitedX}px), calc(-50% + ${limitedY}px))`;
+            const dirX = distance > 0 ? deltaX / distance : 0;
+            const dirY = distance > 0 ? deltaY / distance : 0;
+
+            const rawMagnitude = clampedDistance / maxDistance;
+            const magnitude = rawMagnitude < DEADZONE
+                ? 0
+                : (rawMagnitude - DEADZONE) / (1 - DEADZONE);
+
+            this.joystickX = dirX * magnitude;
+            this.joystickY = dirY * magnitude;
+
+            const knobX = dirX * clampedDistance;
+            const knobY = dirY * clampedDistance;
+            knob.style.transform = `translate(calc(-50% + ${knobX}px), calc(-50% + ${knobY}px))`;
         };
 
         joystick.addEventListener('touchstart', (e) => {
             e.preventDefault();
+            const touch = e.changedTouches[0];
+            joystickTouchId = touch.identifier;
             this.joystickActive = true;
-            updateJoystick(e.changedTouches[0]);
+            updateJoystick(touch);
         }, { passive: false });
 
         joystick.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            if (this.joystickActive) updateJoystick(e.changedTouches[0]);
+            if (!this.joystickActive) return;
+            const touch = [...e.changedTouches].find(t => t.identifier === joystickTouchId);
+            if (touch) updateJoystick(touch);
         }, { passive: false });
 
         joystick.addEventListener('touchend', (e) => {
             e.preventDefault();
-            resetJoystick();
+            const touch = [...e.changedTouches].find(t => t.identifier === joystickTouchId);
+            if (touch || joystickTouchId === null) resetJoystick();
         }, { passive: false });
 
         joystick.addEventListener('touchcancel', resetJoystick);
